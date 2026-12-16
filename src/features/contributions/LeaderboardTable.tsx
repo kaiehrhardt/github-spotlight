@@ -30,9 +30,10 @@ interface Props {
   range: TimeRange;
   token: string | null;
   hideInactive: boolean;
+  excludePersonal: boolean;
 }
 
-export function LeaderboardTable({ rows, range, token, hideInactive }: Props) {
+export function LeaderboardTable({ rows, range, token, hideInactive, excludePersonal }: Props) {
   const [sortKey, setSortKey] = useState<SortKey>('total');
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -141,7 +142,12 @@ export function LeaderboardTable({ rows, range, token, hideInactive }: Props) {
                 {isExpanded && (
                   <tr className="border-b border-github-border-default dark:border-github-border-dark">
                     <td colSpan={5} className="px-2 py-3">
-                      <UserDetail login={row.login} range={range} token={token} />
+                      <UserDetail
+                        login={row.login}
+                        range={range}
+                        excludePersonal={excludePersonal}
+                        token={token}
+                      />
                     </td>
                   </tr>
                 )}

@@ -33,17 +33,18 @@ It's built as a pure client-side app using React, TanStack Query, React Router, 
   - `contributionsCollection` is capped at a 1-year span, so "All" would need a query per year.
   - It also hides private-repo PRs/issues as `restrictedContributionsCount`, even for repos the token can access.
   - Search has neither limitation, and a batch of 10 users (20 aliases) costs 1 rate-limit point.
+- **Personal repos**: "Exclude personal repos" (default on) appends `-user:<login>` to the search, dropping items in repos the author owns. Same cost, still one search per alias.
 - **Batching**: `COUNTS_BATCH_SIZE = 10` users per counts query. Search strings and logins are always passed as GraphQL variables, never interpolated.
 - **Members**: `followers` / `membersWithRole` are paginated with `useInfiniteQuery`. The first page holds "accounts per load" members (50–500, `accounts` URL param), and "Load more" fetches the next page.
 - **Caching**: Query keys:
   - `['source-members', sourceIdentity, pageSize]`
-  - `['contribution-counts', range, logins]`
-  - `['contribution-detail', login, range]`
+  - `['contribution-counts', range, excludePersonal, logins]`
+  - `['contribution-detail', login, range, excludePersonal]`
 
   Count batches stay aligned across pages, so switching back to an already loaded period or loading more doesn't refetch.
 
 - **The whole view lives in the URL**, e.g. `#/contributions?range=month&accounts=100&hide=inactive&src=users:torvalds,gaearon&src=org:vercel:My%20team`.
-  - `range`, `accounts` (members per load) and `hide=inactive` hold the options.
+  - `range`, `accounts` (members per load), `hide=inactive` and `personal=include` hold the options. `personal=include` is only written when the default (exclude personal repos) is turned off.
   - Each source is a `src` param in the form `kind:value[:label]`.
   - Serialization lives in `utils.ts` (`serializeSource` / `parseSources`), URL handling in `features/contributions/useContributionsUrl.ts`.
   - Edits also save sources and page size to localStorage (`contribution_sources`, `members_page_size`) as "last used". Opening `#/contributions` without `src` params restores the sources, and opening a shared link doesn't overwrite them.

@@ -23,6 +23,7 @@ export interface ContributorRow extends Member {
 export function useSourceContributions(
   source: ContributionSource,
   range: TimeRange,
+  excludePersonal: boolean,
   pageSize: number,
   token: string | null
 ) {
@@ -54,9 +55,9 @@ export function useSourceContributions(
 
   const countQueries = useQueries({
     queries: batches.map((logins) => ({
-      queryKey: ['contribution-counts', range, logins],
+      queryKey: ['contribution-counts', range, excludePersonal, logins],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
-        fetchContributionCounts(logins, range, token, signal),
+        fetchContributionCounts(logins, range, excludePersonal, token, signal),
       enabled,
     })),
   });

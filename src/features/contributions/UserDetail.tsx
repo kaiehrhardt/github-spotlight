@@ -62,8 +62,13 @@ function ItemList({
   );
 }
 
-function githubSearchUrl(login: string, type: 'pr' | 'issue', range: TimeRange): string {
-  const query = buildAuthorSearch(login, type, range);
+function githubSearchUrl(
+  login: string,
+  type: 'pr' | 'issue',
+  range: TimeRange,
+  excludePersonal: boolean
+): string {
+  const query = buildAuthorSearch(login, type, range, excludePersonal);
   const searchType = type === 'pr' ? 'pullrequests' : 'issues';
   return `https://github.com/search?q=${encodeURIComponent(query)}&type=${searchType}&s=created&o=desc`;
 }
@@ -71,15 +76,17 @@ function githubSearchUrl(login: string, type: 'pr' | 'issue', range: TimeRange):
 export function UserDetail({
   login,
   range,
+  excludePersonal,
   token,
 }: {
   login: string;
   range: TimeRange;
+  excludePersonal: boolean;
   token: string | null;
 }) {
   const query = useQuery({
-    queryKey: ['contribution-detail', login, range],
-    queryFn: ({ signal }) => fetchContributionDetail(login, range, token, signal),
+    queryKey: ['contribution-detail', login, range, excludePersonal],
+    queryFn: ({ signal }) => fetchContributionDetail(login, range, excludePersonal, token, signal),
     enabled: token !== null,
   });
 
@@ -103,12 +110,12 @@ export function UserDetail({
       <ItemList
         title="Latest pull requests"
         items={query.data.pullRequests}
-        searchUrl={githubSearchUrl(login, 'pr', range)}
+        searchUrl={githubSearchUrl(login, 'pr', range, excludePersonal)}
       />
       <ItemList
         title="Latest issues"
         items={query.data.issues}
-        searchUrl={githubSearchUrl(login, 'issue', range)}
+        searchUrl={githubSearchUrl(login, 'issue', range, excludePersonal)}
       />
     </div>
   );

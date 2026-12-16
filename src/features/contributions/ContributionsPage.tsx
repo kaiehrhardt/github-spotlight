@@ -10,9 +10,16 @@ import { contributionsSearch, useContributionsUrl } from './useContributionsUrl'
 
 export function ContributionsPage() {
   const token = useToken();
-  const { view, hasSourceParams, setSources, setRange, setPageSize, setHideInactive } =
-    useContributionsUrl();
-  const { sources, range, pageSize, hideInactive } = view;
+  const {
+    view,
+    hasSourceParams,
+    setSources,
+    setRange,
+    setPageSize,
+    setHideInactive,
+    setExcludePersonal,
+  } = useContributionsUrl();
+  const { sources, range, pageSize, hideInactive, excludePersonal } = view;
 
   // Opened without sources in the URL (e.g. via the nav link): restore the last used set
   if (!hasSourceParams) {
@@ -39,6 +46,14 @@ export function ContributionsPage() {
                 onChange={(e) => setHideInactive(e.target.checked)}
               />
               Hide accounts without contributions
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={excludePersonal}
+                onChange={(e) => setExcludePersonal(e.target.checked)}
+              />
+              Exclude personal repos
             </label>
             <label className="flex items-center gap-2">
               Accounts per load
@@ -72,6 +87,7 @@ export function ContributionsPage() {
               pageSize={pageSize}
               token={token}
               hideInactive={hideInactive}
+              excludePersonal={excludePersonal}
             />
           ))}
         </div>
