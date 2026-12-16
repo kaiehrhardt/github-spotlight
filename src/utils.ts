@@ -135,16 +135,21 @@ export function getRangeStart(range: TimeRange, now: Date = new Date()): Date | 
   }
 }
 
-/** GitHub search query for PRs/issues authored by a user within a time range. */
+/**
+ * GitHub search query for PRs/issues authored by a user within a time range.
+ * `excludePersonal` drops items in repos owned by the user themselves.
+ */
 export function buildAuthorSearch(
   login: string,
   type: 'pr' | 'issue',
   range: TimeRange,
+  excludePersonal: boolean,
   now: Date = new Date()
 ): string {
   const start = getRangeStart(range, now);
   const created = start ? ` created:>=${start.toISOString().slice(0, 10)}` : '';
-  return `author:${login} is:${type}${created}`;
+  const personal = excludePersonal ? ` -user:${login}` : '';
+  return `author:${login} is:${type}${created}${personal}`;
 }
 
 // GitHub logins: alphanumeric or single hyphens, max 39 chars

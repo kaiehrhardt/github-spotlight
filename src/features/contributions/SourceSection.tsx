@@ -11,10 +11,18 @@ interface Props {
   pageSize: number;
   token: string | null;
   hideInactive: boolean;
+  excludePersonal: boolean;
 }
 
-export function SourceSection({ source, range, pageSize, token, hideInactive }: Props) {
-  const result = useSourceContributions(source, range, pageSize, token);
+export function SourceSection({
+  source,
+  range,
+  pageSize,
+  token,
+  hideInactive,
+  excludePersonal,
+}: Props) {
+  const result = useSourceContributions(source, range, excludePersonal, pageSize, token);
   const title = sourceTitle(source);
   const description = describeSource(source);
 
@@ -75,6 +83,7 @@ export function SourceSection({ source, range, pageSize, token, hideInactive }: 
               range={range}
               token={token}
               hideInactive={hideInactive}
+              excludePersonal={excludePersonal}
             />
           )}
 

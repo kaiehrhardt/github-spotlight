@@ -16,17 +16,21 @@ export interface ContributionsView {
   /** Accounts loaded per source and per "Load more" */
   pageSize: number;
   hideInactive: boolean;
+  /** Leave out PRs/issues in repos owned by the author (default on) */
+  excludePersonal: boolean;
 }
 
 /**
  * Query string for the contributions page, e.g.
- * `?range=month&accounts=100&hide=inactive&src=org:vercel`.
+ * `?range=month&accounts=100&hide=inactive&personal=include&src=org:vercel`.
+ * `personal=include` is only set when personal repos are not excluded (the default).
  */
 export function contributionsSearch(view: ContributionsView): string {
   return buildQueryString([
     ['range', view.range],
     ['accounts', String(view.pageSize)],
     ...(view.hideInactive ? [['hide', 'inactive'] as [string, string]] : []),
+    ...(view.excludePersonal ? [] : [['personal', 'include'] as [string, string]]),
     ...view.sources.map((source): [string, string] => ['src', serializeSource(source)]),
   ]);
 }
@@ -53,6 +57,7 @@ export function useContributionsUrl() {
     range: isTimeRange(rangeParam) ? rangeParam : DEFAULT_RANGE,
     pageSize: parsePageSize(params.get('accounts')),
     hideInactive: params.get('hide') === 'inactive',
+    excludePersonal: params.get('personal') !== 'include',
   };
 
   const update = (changes: Partial<ContributionsView>, replace = true) => {
@@ -72,5 +77,6 @@ export function useContributionsUrl() {
       update({ pageSize });
     },
     setHideInactive: (hideInactive: boolean) => update({ hideInactive }),
+    setExcludePersonal: (excludePersonal: boolean) => update({ excludePersonal }),
   };
 }

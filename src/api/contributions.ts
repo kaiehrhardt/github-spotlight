@@ -160,6 +160,7 @@ export async function fetchMembersPage(
 export async function fetchContributionCounts(
   logins: string[],
   range: TimeRange,
+  excludePersonal: boolean,
   token: Token,
   signal?: AbortSignal
 ): Promise<ContributionCounts[]> {
@@ -171,8 +172,8 @@ export async function fetchContributionCounts(
   const fields: string[] = [];
 
   logins.forEach((login, i) => {
-    variables[`p${i}`] = buildAuthorSearch(login, 'pr', range, now);
-    variables[`i${i}`] = buildAuthorSearch(login, 'issue', range, now);
+    variables[`p${i}`] = buildAuthorSearch(login, 'pr', range, excludePersonal, now);
+    variables[`i${i}`] = buildAuthorSearch(login, 'issue', range, excludePersonal, now);
     declarations.push(`$p${i}: String!`, `$i${i}: String!`);
     fields.push(
       `p${i}: search(type: ISSUE, first: 0, query: $p${i}) { issueCount }`,
@@ -250,6 +251,7 @@ function toItem(node: RawSearchItem): ContributionItem {
 export async function fetchContributionDetail(
   login: string,
   range: TimeRange,
+  excludePersonal: boolean,
   token: Token,
   signal?: AbortSignal
 ): Promise<ContributionDetail> {
@@ -258,8 +260,8 @@ export async function fetchContributionDetail(
   const data = await graphql<{ prs: SearchResult; issues: SearchResult }>(
     DETAIL_QUERY,
     {
-      prs: `${buildAuthorSearch(login, 'pr', range, now)} sort:created-desc`,
-      issues: `${buildAuthorSearch(login, 'issue', range, now)} sort:created-desc`,
+      prs: `${buildAuthorSearch(login, 'pr', range, excludePersonal, now)} sort:created-desc`,
+      issues: `${buildAuthorSearch(login, 'issue', range, excludePersonal, now)} sort:created-desc`,
       first: DETAIL_ITEMS,
     },
     token,
